@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Axion Studio</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+  <body style="margin: 0; padding: 0;">
+    <div id="app">
+      <!-- 3-Column Main Workspace Layout Extending to Top Window Controls -->
+      <div class="app-main-layout workspace" id="app-main-layout">
+        <!-- 1. LEFT COLUMN: Media Bin & Captions / Subtitles (Full Height up to Window Controls) -->
+        <aside class="panel media-bin-panel layout-col layout-col-left" id="col-left">
+          <div class="col-header col-header-left" data-tauri-drag-region>
+            <!-- macOS Native Traffic Light Window Controls (Left) -->
+            <div class="macos-traffic-lights" id="macos-traffic-lights">
+              <button class="mac-btn mac-close" id="btn-mac-close" title="Close">
+                <svg viewBox="0 0 12 12" width="7" height="7"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </button>
+              <button class="mac-btn mac-minimize" id="btn-mac-minimize" title="Minimize">
+                <svg viewBox="0 0 12 12" width="7" height="7"><path d="M2 6h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </button>
+              <button class="mac-btn mac-maximize" id="btn-mac-maximize" title="Zoom / Maximize">
+                <svg viewBox="0 0 12 12" width="7" height="7"><path d="M2.5 2.5h7v7h-7z" fill="currentColor"/></svg>
+              </button>
+            </div>
+
+            <div class="brand-logo" id="col-header-brand-logo" data-tauri-drag-region title="Drag to move window">
+              <i class="bi bi-film" data-tauri-drag-region></i>
+              <span class="brand-text" data-tauri-drag-region>AXION</span>
+            </div>
+
+          </div>
+
+          <!-- Dedicated Left Panel Switcher (Media Library / Captions & Subtitles) -->
+          <div class="left-panel-switcher" id="left-panel-switcher">
+            <button class="left-switch-btn active" id="tab-btn-media" data-tab="media" title="Media Library (Clips, Images, Audio, Adjustment Layers)">
+              <i class="bi bi-collection-play-fill"></i>
+              <span>Media Library</span>
+            </button>
+            <button class="left-switch-btn" id="tab-btn-subtitles" data-tab="subtitles" title="Captions & Subtitles (Auto & Manual Subtitles)">
+              <i class="bi bi-chat-square-quote-fill"></i>
+              <span>Captions & Subtitles</span>
+            </button>
+          </div>
+          <!-- Tab 1: Media Library Content -->
+          <div class="media-library-pane" id="tab-content-media">
+            <div class="media-library-toolbar" id="media-library-toolbar">
+              <div class="media-toolbar-label">
+                <i class="bi bi-folder2-open"></i>
+                <span>Assets</span>
+              </div>
+              <div class="panel-header-actions" id="media-header-actions">
+                <button class="btn-icon-sm active" id="btn-media-view-grid" title="Grid View with Thumbnails" data-tooltip="Grid View" data-tooltip-pos="down">
+                  <i class="bi bi-grid-fill"></i>
+                </button>
+                <button class="btn-icon-sm" id="btn-media-view-list" title="List View" data-tooltip="List View" data-tooltip-pos="down">
+                  <i class="bi bi-list-ul"></i>
+                </button>
+                <button class="btn-icon-sm" id="btn-add-adj-layer" title="New Adjustment Layer (Ctrl+Alt+A)" data-tooltip="New Adjustment Layer" data-tooltip-pos="down">
+                  <i class="bi bi-layers-fill"></i>
+                </button>
+                <button class="btn-icon-sm" id="btn-refresh-media" title="Refresh" data-tooltip="Refresh Media Library" data-tooltip-pos="down">
+                  <i class="bi bi-arrow-repeat"></i>
+                </button>
+              </div>
+            </div>
+            <div class="media-bin-body" id="media-bin-body">
+              <div class="import-dropzone" id="dropzone-import">
+                <div class="dropzone-icon">
+                  <i class="bi bi-cloud-arrow-up"></i>
+                </div>
+                <div class="dropzone-text">Click to Import Media</div>
+                <div class="dropzone-sub">MP4, MKV, MP3, WAV, PNG, JPG (Zero-copy)</div>
+              </div>
+              <div id="media-list" class="media-list-container">
+                <!-- Dynamically populated media assets with preview buttons -->
+              </div>
+            </div>
+          </div>
+          <!-- Tab 2: Subtitles & Captions Content -->
+          <div class="subtitles-panel-body" id="tab-content-subtitles" style="display: none;">
+            <div class="subtitles-top-toolbar">
+              <div class="subtitle-subtabs">
+                <button class="sub-tab-btn active" id="sub-tab-btn-list" data-subtab="list">
+                  <i class="bi bi-list-task"></i> Captions (<span id="sub-count-badge">0</span>)
+                </button>
+                <button class="sub-tab-btn" id="sub-tab-btn-style" data-subtab="style">
+                  <i class="bi bi-palette2"></i> Styling & Effects
+                </button>
+              </div>
+              <div class="subtitle-actions">
+                <button class="btn-sub-action primary" id="btn-add-subtitle" title="Add Subtitle at Playhead (Alt+C)">
+                  <i class="bi bi-plus-lg"></i> Add
+                </button>
+                <button class="btn-sub-action ai" id="btn-auto-subtitle" title="Auto-Generate Subtitles (AI & Voice Recognition)">
+                  <i class="bi bi-stars"></i> Auto
+                </button>
+                <button class="btn-sub-action icon-only" id="btn-import-srt" title="Import SRT / VTT Subtitle File">
+                  <i class="bi bi-box-arrow-in-down"></i>
+                </button>
+                <button class="btn-sub-action icon-only" id="btn-export-srt" title="Export Subtitles (.srt / .vtt)">
+                  <i class="bi bi-box-arrow-up"></i>
+                </button>
+                <button class="btn-sub-action icon-only danger" id="btn-clear-subtitles" title="Clear all subtitles">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Sub-tab 1: Subtitle List View -->
+            <div class="sub-view-pane" id="sub-view-list">
+              <div class="sub-search-row">
+                <div class="sub-search-box">
+                  <i class="bi bi-search"></i>
+                  <input type="text" id="sub-search-input" placeholder="Search or filter captions..." />
+                </div>
+              </div>
+              <div class="subtitles-list" id="subtitles-list-container">
+                <!-- Dynamically populated subtitle cards -->
+              </div>
+            </div>
+
+            <!-- Sub-tab 2: Style & Customization View -->
+            <div class="sub-view-pane" id="sub-view-style" style="display: none;">
+              <div class="sub-style-content" id="sub-style-content">
+                <!-- Dynamically populated or rendered controls -->
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Left-Center Column Resizer Divider -->
+        <div class="col-resizer panel-resizer" id="resizer-left" title="Drag to resize sidebar"></div>
+
+        <!-- 2. CENTER COLUMN: Video Preview Monitor (Top) + Interactive Resizer + Timeline (Bottom) -->
+        <main class="layout-col layout-col-center" id="col-center">
+          <!-- Center Column Top Header (Full Height Layout up to Top Window Control) -->
+          <div class="col-header col-header-center" data-tauri-drag-region>
+            <!-- Native-style Desktop Menu Bar -->
+            <nav class="desktop-menu-bar">
+              <div class="menu-trigger" data-menu="file" tabindex="0">
+                <span>File</span>
+                <div class="desktop-dropdown" id="dropdown-file">
+                  <div class="menu-action" data-action="new-project">
+                    <i class="bi bi-file-earmark-plus"></i>
+                    <span>New Project</span>
+                  </div>
+                  <div class="menu-action" data-action="open-project">
+                    <i class="bi bi-file-earmark-arrow-up"></i>
+                    <span>Open Project...</span>
+                    <span class="menu-shortcut">Ctrl+O</span>
+                  </div>
+                  <div class="menu-action" data-action="save-project">
+                    <i class="bi bi-floppy"></i>
+                    <span>Save Project</span>
+                    <span class="menu-shortcut">Ctrl+S</span>
+                  </div>
+                  <div class="menu-action" data-action="save-project-as">
+                    <i class="bi bi-floppy2"></i>
+                    <span>Save Project As...</span>
+                    <span class="menu-shortcut">Ctrl+Shift+S</span>
+                  </div>
+                  <div class="menu-divider"></div>
+                  <div class="menu-action" data-action="new-adjustment-layer">
+                    <i class="bi bi-layers-fill"></i>
+                    <span>New Adjustment Layer...</span>
+                    <span class="menu-shortcut">Ctrl+Alt+A</span>
+                  </div>
+                  <div class="menu-action" data-action="import-media">
+                    <i class="bi bi-folder2-open"></i>
+                    <span>Import Media...</span>
+                    <span class="menu-shortcut">Ctrl+I</span>
+                  </div>
+                  <div class="menu-action" data-action="export-video">
+                    <i class="bi bi-download"></i>
+                    <span>Export MP4 Video...</span>
+                    <span class="menu-shortcut">Ctrl+M</span>
+                  </div>
+                  <div class="menu-action" data-action="project-settings">
+                    <i class="bi bi-aspect-ratio"></i>
+                    <span>Project Settings (Resolution & FPS)...</span>
+                    <span class="menu-shortcut">Ctrl+Shift+P</span>
+                  </div>
+                  <div class="menu-divider"></div>
+                  <div class="menu-action" data-action="sysinfo">
+                    <i class="bi bi-cpu"></i>
+                    <span>System Specifications...</span>
+                  </div>
+                  <div class="menu-action" data-action="settings">
+                    <i class="bi bi-gear-fill"></i>
+                    <span>Preferences & Settings...</span>
+                    <span class="menu-shortcut">Ctrl+,</span>
+                  </div>
+                  <div class="menu-divider"></div>
+                  <div class="menu-action danger" data-action="exit-app">
+                    <i class="bi bi-power"></i>
+                    <span>Exit Axion Studio</span>
+                    <span class="menu-shortcut">Alt+F4</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="menu-trigger" data-menu="edit" tabindex="0">
+                <span>Edit</span>
+                <div class="desktop-dropdown" id="dropdown-edit">
+                  <div class="menu-action" data-action="undo">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    <span>Undo</span>
+                    <span class="menu-shortcut">Ctrl+Z</span>
+                  </div>
+                  <div class="menu-action" data-action="redo">
+                    <i class="bi bi-arrow-clockwise"></i>
+                    <span>Redo</span>
+                    <span class="menu-shortcut">Ctrl+Shift+Z</span>
+                  </div>
+                  <div class="menu-divider"></div>
+                  <div class="menu-action" data-action="tool-select">
+                    <i class="bi bi-cursor-fill"></i>
+                    <span>Selection Tool</span>
+                    <span class="menu-shortcut">V</span>
+                  </div>
+                  <div class="menu-action" data-action="tool-razor">
+                    <i class="bi bi-scissors"></i>
+                    <span>Razor Cut Tool</span>
+                    <span class="menu-shortcut">C</span>
+                  </div>
+                  <div class="menu-action" data-action="split-clip">
+                    <i class="bi bi-slash-lg"></i>
+                    <span>Cut Clip at Playhead</span>
+                    <span class="menu-shortcut">Ctrl+K</span>
+                  </div>
+                  <div class="menu-divider"></div>
+                  <div class="menu-action" data-action="delete-clip">
+                    <i class="bi bi-trash"></i>
+                    <span>Delete Clip(s)</span>
+                    <span class="menu-shortcut">Del</span>
+                  </div>
+                  <div class="menu-action" data-action="ripple-delete">
+                    <i class="bi bi-backspace"></i>
+                    <span>Ripple Delete</span>
+                    <span class="menu-shortcut">Shift+Del</span>
+                  </div>
+                  <div class="menu-action" data-action="close-gaps">
+                    <i class="bi bi-distribute-horizontal"></i>
+                    <span>Close All Gaps</span>
+                  </div>
+                  <div class="menu-divider"></div>
+                  <div class="menu-action" data-action="settings">
+                    <i class="bi bi-gear-fill"></i>
+                    <span>Preferences...</span>
+                    <span class="menu-shortcut">Ctrl+,</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="menu-trigger" data-menu="clip" tabindex="0">
+                <span>Clip</span>
+                <div class="desktop-dropdown" id="dropdown-clip">
+                  <div class="menu-action" data-action="separate-audio">
+                    <i class="bi bi-music-note-beamed"></i>
+                    <span>Separate Audio to Track</span>
+                  </div>
+                  <div class="menu-action" data-action="restore-audio">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    <span>Restore Embedded Audio</span>
+                  </div>
+                  <div class="menu-action" data-action="toggle-enabled">
+                    <i class="bi bi-toggle-on"></i>
+                    <span>Enable / Disable Clip</span>
+                    <span class="menu-shortcut">D / Shift+E</span>
+                  </div>
+                  <div class="menu-divider"></div>
+                  <div class="menu-action" data-action="mark-in">
+                    <i class="bi bi-chevron-bar-right"></i>
+                    <span>Set In Point</span>
+                    <span class="menu-shortcut">I</span>
+                  </div>
+                  <div class="menu-action" data-action="mark-out">
+                    <i class="bi bi-chevron-bar-left"></i>
+                    <span>Set Out Point</span>
+                    <span class="menu-shortcut">O</span>
+                  </div>
+                  <div class="menu-action" data-action="clear-in-out">
+                    <i class="bi bi-x-circle"></i>
+                    <span>Clear In/Out Range</span>
+                    <span class="menu-shortcut">Alt+X</span>
+                  </div>
+                  <div class="menu-action" data-action="toggle-loop">
+                    <i class="bi bi-repeat"></i>
+                    <span>Toggle Loop Playback</span>
+                    <span class="menu-shortcut">Ctrl+L</span>
+                  </div>
+                  <div class="menu-divider"></div>
+                  <div class="menu-action" data-action="add-marker">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    <span>Add Marker at Playhead</span>
+                    <span class="menu-shortcut">M</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="menu-trigger" data-menu="view" tabindex="0">
+                <span>View</span>
+                <div class="desktop-dropdown" id="dropdown-view">
+                  <div class="menu-action" data-action="play-pause">
+                    <i class="bi bi-play-fill"></i>
+                    <span>Play / Pause</span>
+                    <span class="menu-shortcut">Space</span>
+                  </div>
+                  <div class="menu-action" data-action="jump-start">
+                    <i class="bi bi-chevron-bar-left"></i>
+                    <span>Jump to Start</span>
+                    <span class="menu-shortcut">Home</span>
+                  </div>
+                  <div class="menu-action" data-action="step-back">
+                    <i class="bi bi-chevron-left"></i>
+                    <span>Step Backward 1 Frame</span>
+                    <span class="menu-shortcut">Left</span>
+                  </div>
+                  <div class="menu-action" data-action="step-fwd">
+                    <i class="bi bi-chevron-right"></i>
+                    <span>Step Forward 1 Frame</span>
+                    <span class="menu-shortcut">Right</span>
+                  </div>
+                  <div class="menu-divider"></div>
+                  <div class="menu-action" data-action="toggle-snap">
+                    <i class="bi bi-magnet"></i>
+                    <span>Toggle Snapping</span>
+                    <span class="menu-shortcut">S</span>
+                  </div>
+                  <div class="menu-action" data-action="view-grid">
+                    <i class="bi bi-grid-fill"></i>
+                    <span>Media Library: Grid View</span>
+                  </div>
+                  <div class="menu-action" data-action="view-list">
+                    <i class="bi bi-list-ul"></i>
+                    <span>Media Library: List View</span>
+                  </div>
+                  <div class="menu-divider"></div>
+                  <div class="menu-action" data-action="zoom-in">
+                    <i class="bi bi-zoom-in"></i>
+                    <span>Zoom In Timeline</span>
+                    <span class="menu-shortcut">+</span>
+                  </div>
+                  <div class="menu-action" data-action="zoom-out">
+                    <i class="bi bi-zoom-out"></i>
+                    <span>Zoom Out Timeline</span>
+                    <span class="menu-shortcut">-</span>
+                  </div>
+                  <div class="menu-action" data-action="zoom-reset">
+                    <i class="bi bi-aspect-ratio"></i>
+                    <span>Reset Zoom</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="menu-trigger" data-menu="help" tabindex="0">
+                <span>Help</span>
+                <div class="desktop-dropdown" id="dropdown-help">
+                  <div class="menu-action" data-action="sysinfo">
+                    <i class="bi bi-cpu"></i>
+                    <span>System Specifications...</span>
+                  </div>
+                  <div class="menu-action" data-action="settings">
+                    <i class="bi bi-palette-fill"></i>
+                    <span>Themes & UI Appearance...</span>
+                  </div>
+                  <div class="menu-divider"></div>
+                  <div class="menu-action" data-action="shortcuts-help">
+                    <i class="bi bi-keyboard"></i>
+                    <span>Keyboard Shortcuts Guide...</span>
+                  </div>
+                  <div class="menu-action" data-action="about">
+                    <i class="bi bi-info-circle"></i>
+                    <span>About Axion Studio...</span>
+                  </div>
+                </div>
+              </div>
+            </nav>
+
+            <!-- Center: Breadcrumb Project Pill -->
+            <div class="titlebar-center" data-tauri-drag-region>
+              <div class="window-project-pill" id="titlebar-project-pill" title="Project Name & Properties">
+                <i class="bi bi-folder2-open"></i>
+                <span class="crumb-root">axion-studio</span>
+                <span class="crumb-slash">/</span>
+                <span class="crumb-title" id="titlebar-project-name">Untitled Project</span>
+                <span class="crumb-badge" id="titlebar-format-badge" title="Project Settings (Resolution & Framerate) - Click to configure" style="cursor: pointer;">1080p 30fps</span>
+              </div>
+            </div>
+
+            <!-- Quick Action Tools & Export -->
+            <div class="center-header-tools">
+              <span class="project-name" id="project-title" style="display: none;">Untitled Project</span>
+              <div class="tool-group header-history-group" id="header-history-group">
+                <button class="btn-tool btn-icon-only btn-history-undo" id="btn-tool-undo" data-tooltip="Undo (Ctrl+Z)" data-tooltip-pos="down" title="Undo (Ctrl+Z)">
+                  <svg class="adw-history-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5.5 4.5 L2.5 7.5 L5.5 10.5"/>
+                    <path d="M2.5 7.5 H9.5 C11.7 7.5 13.5 9.3 13.5 11.5 V12"/>
+                  </svg>
+                </button>
+                <button class="btn-tool btn-icon-only btn-history-redo" id="btn-tool-redo" data-tooltip="Redo (Ctrl+Y)" data-tooltip-pos="down" title="Redo (Ctrl+Y)">
+                  <svg class="adw-history-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.5 4.5 L13.5 7.5 L10.5 10.5"/>
+                    <path d="M13.5 7.5 H6.5 C4.3 7.5 2.5 9.3 2.5 11.5 V12"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="tool-sep"></div>
+              <button class="btn-primary" id="btn-export-video" data-tooltip="Render & Export to MP4 (Ctrl+M)" data-tooltip-pos="down">
+                <i class="bi bi-download"></i>
+                <span>Export MP4</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Top: Video Preview Monitor -->
+          <section class="preview-panel" id="preview-panel">
+            <div class="viewport-container" id="viewport-wrap">
+              <div class="monitor-badge program" id="monitor-mode-badge">PROGRAM</div>
+              <canvas id="preview-canvas" width="1280" height="720"></canvas>
+              <!-- Hidden native media elements used for hardware-accelerated decoding -->
+              <div id="hidden-media-cache" class="video-element-hidden"></div>
+            </div>
+
+            <div class="transport-bar">
+              <div class="timecode-display">
+                <span id="timecode-current">00:00:00:00</span>
+                <span class="timecode-total" id="timecode-duration">/ 00:00:00:00</span>
+              </div>
+
+              <div class="transport-controls">
+                <button class="btn-transport" id="btn-jump-start" title="Go to Beginning (Home)">
+                  <i class="bi bi-chevron-bar-left"></i>
+                </button>
+                <button class="btn-transport" id="btn-step-back" title="Step Back 1 Frame (J)">
+                  <i class="bi bi-chevron-left"></i>
+                </button>
+                <button class="btn-transport play-btn" id="btn-play-pause" title="Play / Pause (Space)">
+                  <i class="bi bi-play-fill" id="play-icon"></i>
+                </button>
+                <button class="btn-transport" id="btn-step-fwd" title="Step Forward 1 Frame (L)">
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+                <button class="btn-transport" id="btn-loop-range" title="Toggle Loop Playback (Ctrl+L)">
+                  <i class="bi bi-repeat"></i>
+                </button>
+              </div>
+
+              <div class="transport-extra">
+                <div class="volume-control">
+                  <i class="bi bi-volume-up-fill" id="master-vol-icon"></i>
+                  <input type="range" class="volume-slider" id="master-volume-slider" min="0" max="1" step="0.05" value="1" title="Master Volume" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Interactive Center-Vertical Resizer between Preview and Timeline -->
+          <div class="row-resizer" id="resizer-center-vertical" title="Drag to adjust Preview / Timeline height"></div>
+
+          <!-- Bottom: Timeline Area -->
+          <section class="timeline-section" id="timeline-section">
+            <div class="timeline-bar">
+              <div class="timeline-tools">
+                <div class="tool-switcher-group">
+                  <button class="btn-tool btn-icon-only active" id="btn-tool-select" data-tooltip="Selection Tool (V)" data-tooltip-pos="up">
+                    <i class="bi bi-cursor-fill"></i>
+                  </button>
+                  <button class="btn-tool btn-icon-only" id="btn-tool-razor" data-tooltip="Razor Cut Tool (C)" data-tooltip-pos="up">
+                    <i class="bi bi-scissors"></i>
+                  </button>
+                </div>
+                <div class="tool-sep"></div>
+                <button class="btn-tool btn-icon-only" id="btn-mark-in" data-tooltip="Mark In (I)" data-tooltip-pos="up">
+                  <i class="bi bi-box-arrow-in-right"></i>
+                </button>
+                <button class="btn-tool btn-icon-only" id="btn-mark-out" data-tooltip="Mark Out (O)" data-tooltip-pos="up">
+                  <i class="bi bi-box-arrow-in-left"></i>
+                </button>
+                <button class="btn-tool btn-icon-only" id="btn-clear-in-out" data-tooltip="Clear In/Out (Alt+X)" data-tooltip-pos="up">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+                <div class="tool-sep"></div>
+                <button class="btn-tool btn-icon-only" id="btn-add-marker" data-tooltip="Add Marker (M)" data-tooltip-pos="up">
+                  <i class="bi bi-geo-alt-fill"></i>
+                </button>
+                <div class="tool-sep"></div>
+                <button class="btn-tool btn-icon-only" id="btn-timeline-split" data-tooltip="Cut Selected at Playhead (Ctrl+K)" data-tooltip-pos="up">
+                  <i class="bi bi-layout-split"></i>
+                </button>
+                <button class="btn-tool btn-icon-only" id="btn-tool-separate" data-tooltip="Separate Audio to Track" data-tooltip-pos="up">
+                  <i class="bi bi-music-note-beamed"></i>
+                </button>
+                <button class="btn-tool btn-icon-only" id="btn-timeline-delete" data-tooltip="Delete Selected Clip (Del)" data-tooltip-pos="up">
+                  <i class="bi bi-trash"></i>
+                </button>
+                <button class="btn-tool btn-icon-only" id="btn-timeline-ripple-delete" data-tooltip="Ripple Delete (Shift+Del)" data-tooltip-pos="up">
+                  <i class="bi bi-backspace"></i>
+                </button>
+                <button class="btn-tool btn-icon-only" id="btn-close-all-gaps" data-tooltip="Close All Blank Gaps" data-tooltip-pos="up">
+                  <i class="bi bi-arrow-bar-left"></i>
+                </button>
+                <button class="btn-tool btn-icon-only active" id="btn-tool-snap" data-tooltip="Toggle Snapping (S)" data-tooltip-pos="up">
+                  <i class="bi bi-magnet"></i>
+                </button>
+                <div class="tool-sep"></div>
+                <button class="btn-tool" id="btn-add-video-track" data-tooltip="Add Video Track Layer" data-tooltip-pos="up">
+                  <i class="bi bi-camera-video-fill"></i>
+                  <span>+ Video</span>
+                </button>
+                <button class="btn-tool" id="btn-add-audio-track" data-tooltip="Add Audio Track Layer" data-tooltip-pos="up">
+                  <i class="bi bi-soundwave"></i>
+                  <span>+ Audio</span>
+                </button>
+              </div>
+
+              <div class="zoom-controls">
+                <button class="btn-tool btn-icon-only" id="btn-zoom-out" data-tooltip="Zoom Out (-)" data-tooltip-pos="up">
+                  <i class="bi bi-zoom-out"></i>
+                </button>
+                <input type="range" class="zoom-slider" id="timeline-zoom-slider" min="10" max="150" value="40" data-tooltip="Zoom Slider" data-tooltip-pos="up" />
+                <button class="btn-tool btn-icon-only" id="btn-zoom-in" data-tooltip="Zoom In (+)" data-tooltip-pos="up">
+                  <i class="bi bi-zoom-in"></i>
+                </button>
+                <span id="zoom-value-label">40px/s</span>
+              </div>
+            </div>
+
+            <div class="timeline-body" id="timeline-body-wrap">
+              <!-- Left Column: Track Headers -->
+              <div class="track-headers">
+                <div class="ruler-header-spacer">Tracks</div>
+                <div class="track-headers-list" id="track-headers-container">
+                  <!-- Dynamically populated track headers -->
+                </div>
+              </div>
+
+              <!-- Right Column: Scrollable Lanes and Ruler -->
+              <div class="timeline-lanes-scroll" id="timeline-scroll-area">
+                <div class="timeline-lanes-content" id="timeline-content-area">
+                  <!-- Marquee Selection Box -->
+                  <div id="selection-box"></div>
+
+                  <!-- Time Ruler -->
+                  <div class="time-ruler" id="time-ruler">
+                    <canvas class="ruler-canvas" id="ruler-canvas"></canvas>
+                    <!-- In/Out Range Highlight Band & Handles -->
+                    <div id="ruler-in-out-band" class="ruler-in-out-band" style="display: none;"></div>
+                    <div id="ruler-in-handle" class="ruler-bound-handle in" style="display: none;" title="In Point: Drag to adjust">
+                      <div class="handle-bracket">[</div>
+                    </div>
+                    <div id="ruler-out-handle" class="ruler-bound-handle out" style="display: none;" title="Out Point: Drag to adjust">
+                      <div class="handle-bracket">]</div>
+                    </div>
+                    <!-- Interactive Timeline Markers Layer -->
+                    <div id="ruler-markers-container" class="ruler-markers-layer"></div>
+                  </div>
+
+                  <!-- Razor Cut Guide Line -->
+                  <div id="razor-guide-line" class="razor-guide-line" style="display: none;">
+                    <div class="razor-guide-badge" id="razor-guide-badge">00:00:00:00</div>
+                  </div>
+
+                  <!-- Playhead Line -->
+                  <div class="playhead-marker" id="playhead-marker" style="left: 0px;">
+                    <div class="playhead-head" id="playhead-head"></div>
+                  </div>
+
+                  <!-- Track Lanes -->
+                  <div class="track-lanes-container" id="track-lanes-container">
+                    <!-- Dynamically populated track rows with clips & gaps -->
+                  </div>
+
+                  <!-- Drag-and-Drop Timeline Ghost Preview -->
+                  <div id="timeline-drop-preview" style="display: none;"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- Center-Right Column Resizer Divider -->
+        <div class="col-resizer panel-resizer" id="resizer-right" title="Drag to resize Inspector"></div>
+
+        <!-- 3. RIGHT COLUMN: Effect Controls & Properties/Inspector (Full Height) -->
+        <aside class="panel inspector-panel layout-col layout-col-right" id="col-right">
+          <div class="col-header col-header-right" data-tauri-drag-region>
+            <div class="col-header-brand" id="col-header-inspector" data-tauri-drag-region title="Drag to move window">
+              <i class="bi bi-sliders2" data-tauri-drag-region></i>
+              <span data-tauri-drag-region>INSPECTOR</span>
+            </div>
+
+            <!-- Right: Windows 11 Native Window Controls -->
+            <div class="titlebar-right">
+              <button class="win-btn" id="btn-win-minimize" title="Minimize">
+                <svg class="win-icon" viewBox="0 0 10 10" width="10" height="10" fill="none" aria-hidden="true">
+                  <line x1="0" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1"/>
+                </svg>
+              </button>
+              <button class="win-btn" id="btn-win-maximize" title="Maximize">
+                <svg class="win-icon" viewBox="0 0 10 10" width="10" height="10" fill="none" aria-hidden="true">
+                  <rect x="0.5" y="0.5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1"/>
+                </svg>
+              </button>
+              <button class="win-btn win-close" id="btn-win-close" title="Close (Alt+F4)">
+                <svg class="win-icon" viewBox="0 0 10 10" width="10" height="10" fill="none" aria-hidden="true">
+                  <line x1="0.5" y1="0.5" x2="9.5" y2="9.5" stroke="currentColor" stroke-width="1"/>
+                  <line x1="9.5" y1="0.5" x2="0.5" y2="9.5" stroke="currentColor" stroke-width="1"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Right: Libadwaita (GNOME) Native Circular Window Controls -->
+            <div class="adwaita-window-controls" id="adwaita-window-controls">
+              <button class="adw-btn adw-minimize" id="btn-adw-minimize" title="Minimize">
+                <svg viewBox="0 0 16 16" width="10" height="10" fill="none"><path d="M2.5 8h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+              <button class="adw-btn adw-maximize" id="btn-adw-maximize" title="Maximize">
+                <svg viewBox="0 0 16 16" width="10" height="10" fill="none"><rect x="3" y="3" width="10" height="10" rx="1.8" stroke="currentColor" stroke-width="1.8"/></svg>
+              </button>
+              <button class="adw-btn adw-close" id="btn-adw-close" title="Close">
+                <svg viewBox="0 0 16 16" width="10" height="10" fill="none"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dedicated Right Panel Switcher (Effect Controls / Properties) -->
+          <div class="right-panel-switcher" id="right-panel-switcher">
+            <div class="right-switcher-tabs">
+              <button class="right-switch-btn active" id="tab-btn-effects" data-tab="effects" title="Effect Controls (Motion, Opacity, Audio, Keyframes)">
+                <i class="bi bi-sliders"></i>
+                <span>Effect Controls</span>
+              </button>
+              <button class="right-switch-btn" id="tab-btn-properties" data-tab="properties" title="Clip Properties (Transform, Timing, Speed, Blend)">
+                <i class="bi bi-sliders2-vertical"></i>
+                <span>Properties</span>
+              </button>
+            </div>
+            <div class="right-switcher-tools">
+              <button class="btn-icon-sm" id="btn-quick-theme" title="UI Style & Themes">
+                <i class="bi bi-palette-fill"></i>
+              </button>
+              <button class="btn-icon-sm" id="btn-project-settings" title="Project Settings (Ctrl+Shift+P)">
+                <i class="bi bi-gear-fill"></i>
+              </button>
+            </div>
+          </div>
+          <!-- Effect Controls Content (Active by default) -->
+          <div class="effects-panel-body" id="tab-content-effects">
+            <div class="empty-notice">
+              <i class="bi bi-sliders" style="font-size: 20px; display: block; margin-bottom: 6px;"></i>
+              Select a clip on the timeline to edit Effect Controls
+            </div>
+          </div>
+          <!-- Inspector / Properties Content -->
+          <div class="inspector-body" id="inspector-content" style="display: none;">
+            <div class="empty-notice">
+              <i class="bi bi-cursor" style="font-size: 20px; display: block; margin-bottom: 6px;"></i>
+              Select a clip on the timeline to edit properties
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Custom Right-Click Context Menu -->
+    <div id="custom-context-menu" class="custom-context-menu" style="display: none;"></div>
+
+    <!-- App Confirmation / Warning Modal Dialog -->
+    <div id="app-modal-overlay" class="app-modal-overlay" style="display: none;"></div>
+
+    <!-- Auto-Generate Subtitles / AI Transcription Modal -->
+    <div id="auto-caption-modal" class="app-modal-overlay" style="display: none;">
+      <div class="app-modal-box auto-caption-modal-box">
+        <div class="modal-header">
+          <div class="modal-title">
+            <i class="bi bi-stars"></i>
+            <span>Auto-Generate Captions & Subtitles</span>
+          </div>
+          <button class="modal-close-btn" id="btn-close-auto-caption-modal" title="Close">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="caption-method-tabs">
+            <button class="caption-method-tab active" data-method="ai">
+              <i class="bi bi-robot"></i> AI Speech-to-Text
+            </button>
+            <button class="caption-method-tab" data-method="detect">
+              <i class="bi bi-soundwave"></i> Voice Silence Slicing
+            </button>
+            <button class="caption-method-tab" data-method="align">
+              <i class="bi bi-file-text"></i> Script / Lyrics Sync
+            </button>
+          </div>
+
+          <!-- Method 1: AI Speech to Text -->
+          <div class="caption-method-pane" id="pane-method-ai">
+            <div class="form-group">
+              <label>AI STT Provider</label>
+              <select id="caption-provider-select" class="form-select">
+                <option value="groq" selected>Groq Whisper (Ultra Fast ~2s, Free/API)</option>
+                <option value="openai">OpenAI Whisper Cloud API</option>
+                <option value="local">Local Whisper Server (http://localhost:8080/v1)</option>
+                <option value="webspeech">Browser Web Speech Engine (Continuous English)</option>
+              </select>
+            </div>
+            <div class="form-group" id="api-key-group">
+              <label>API Key <span class="label-hint">(Saved securely locally)</span></label>
+              <input type="password" id="caption-api-key-input" class="form-input" placeholder="gsk_... or sk-..." />
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex: 1;">
+                <label>Audio Language</label>
+                <select id="caption-lang-select" class="form-select">
+                  <option value="auto" selected>Auto-Detect Language</option>
+                  <option value="en">English</option>
+                  <option value="id">Indonesian</option>
+                  <option value="es">Spanish</option>
+                  <option value="fr">French</option>
+                  <option value="de">German</option>
+                  <option value="ja">Japanese</option>
+                  <option value="zh">Chinese</option>
+                  <option value="pt">Portuguese</option>
+                  <option value="ko">Korean</option>
+                </select>
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label>Audio Source</label>
+                <select id="caption-range-select" class="form-select">
+                  <option value="timeline" selected>Entire Timeline</option>
+                  <option value="inout">In / Out Range Only</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="caption-word-timestamps-check" checked />
+                <span>Calculate word-level karaoke timestamps for dynamic highlight</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Method 2: Voice Activity Silence Slicing -->
+          <div class="caption-method-pane" id="pane-method-detect" style="display: none;">
+            <div class="pane-desc">
+              100% offline acoustic voice activity detection via FFmpeg. Slices audio whenever natural pauses or breaths occur, creating pre-timed subtitle segments ready for typing or quick edits.
+            </div>
+            <div class="form-group">
+              <label>Silence Noise Threshold: <span id="noise-threshold-val">-30 dB</span></label>
+              <input type="range" id="noise-threshold-slider" min="-50" max="-15" step="1" value="-30" class="form-range" />
+            </div>
+            <div class="form-group">
+              <label>Minimum Silence Duration: <span id="min-silence-val">0.35 s</span></label>
+              <input type="range" id="min-silence-slider" min="0.15" max="1.0" step="0.05" value="0.35" class="form-range" />
+            </div>
+          </div>
+
+          <!-- Method 3: Script / Lyrics Sync -->
+          <div class="caption-method-pane" id="pane-method-align" style="display: none;">
+            <div class="pane-desc">
+              Paste your raw script, transcript, or lyrics below. The editor will detect speech cadence in the audio and distribute the lines across speech intervals.
+            </div>
+            <div class="form-group">
+              <label>Raw Text / Script</label>
+              <textarea id="caption-script-input" class="form-textarea" rows="6" placeholder="Paste your script or lyrics here, one sentence per line..."></textarea>
+            </div>
+          </div>
+
+          <!-- Progress Bar & Status -->
+          <div class="caption-progress-area" id="caption-progress-wrap" style="display: none;">
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="caption-progress-fill" style="width: 0%;"></div>
+            </div>
+            <div class="progress-status-text" id="caption-status-text">Extracting audio...</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-modal-cancel" id="btn-cancel-auto-caption">Cancel</button>
+          <button class="btn-modal-primary" id="btn-start-auto-caption">
+            <i class="bi bi-stars"></i> Generate Subtitles
+          </button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
